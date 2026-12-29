@@ -1,9 +1,9 @@
 #!name=拼多多净化（本仓库修订）
 #!desc=移除开屏、首页推广、额外底栏入口、个人中心推广及订单推荐；阻断远程 Tab 配置，降低刷新后图标恢复概率。
-#!author=怎么肥事, walala, ZenmoFeiShi, 可莉, darkings
-#!homepage=https://github.com/darkings/lat3ncy-proxy-configs
+#!author=怎么肥事, walala, ZenmoFeiShi, 可莉, 4x1ons
+#!homepage=https://github.com/4x1ons/proxy-configs
 #!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Pinduoduo.png
-#!raw-url=https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/plugins/pinduoduo-cleanup.lpx
+#!raw-url=https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/plugins/pinduoduo-cleanup.lpx
 #!date=2026-10-02
 
 [Rule]
@@ -62,8 +62,8 @@ DOMAIN, cd-1.pddpic.com, REJECT
 ^https?:\/\/mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list$ response-body-replace-regex "list":\[.+\] "list":[]
 
 [Script]
-http-response ^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub script-path = https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/scripts/pinduoduo-homepage-cleanup.js, requires-body = true, timeout = 10, tag = 拼多多首页与底栏净化
-http-response ^https:\/\/m\.pinduoduo\.net\/mdkd\/package\?from_app_scan script-path = https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/scripts/pinduoduo-scan-cleanup.js, requires-body = true, timeout = 10, tag = 拼多多扫码取件页净化
+http-response ^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub script-path = https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/scripts/pinduoduo-homepage-cleanup.js, requires-body = true, timeout = 10, tag = 拼多多首页与底栏净化
+http-response ^https:\/\/m\.pinduoduo\.net\/mdkd\/package\?from_app_scan script-path = https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/scripts/pinduoduo-scan-cleanup.js, requires-body = true, timeout = 10, tag = 拼多多扫码取件页净化
 
 [MITM]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net, *.pddpic.com

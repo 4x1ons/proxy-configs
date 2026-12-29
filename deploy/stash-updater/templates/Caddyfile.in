@@ -28,6 +28,9 @@
 		@overrides path *.stoverride
 		header @overrides Cache-Control "public, max-age=120, must-revalidate"
 
+		@metadata path /targets.json /.build-manifest.json
+		header @metadata Cache-Control "public, max-age=60, must-revalidate"
+
 		@entry path / /index.html
 		header @entry Cache-Control "no-cache, must-revalidate"
 

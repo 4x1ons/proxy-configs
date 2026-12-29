@@ -30,22 +30,22 @@ foreach ($key in @('name', 'rules', 'http', 'script-providers')) {
     }
 }
 
-$homepageScriptUrl = 'https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/scripts/pinduoduo-homepage-cleanup.js'
-$scanScriptUrl = 'https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/scripts/pinduoduo-scan-cleanup.js'
+$homepageScriptUrl = 'https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/scripts/pinduoduo-homepage-cleanup.js'
+$scanScriptUrl = 'https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/scripts/pinduoduo-scan-cleanup.js'
 foreach ($scriptUrl in @($homepageScriptUrl, $scanScriptUrl)) {
     if ($loonPlugin -notmatch [regex]::Escape($scriptUrl)) {
         throw "Loon plugin missing repository script URL: $scriptUrl"
     }
 }
-$stashHomepageScriptUrl = 'https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/loon/scripts/pinduoduo-homepage-cleanup.js'
-$stashScanScriptUrl = 'https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/loon/scripts/pinduoduo-scan-cleanup.js'
+$stashHomepageScriptUrl = 'https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/loon/scripts/pinduoduo-homepage-cleanup.js'
+$stashScanScriptUrl = 'https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/loon/scripts/pinduoduo-scan-cleanup.js'
 foreach ($scriptUrl in @($stashHomepageScriptUrl, $stashScanScriptUrl)) {
     if ($stashOverride -notmatch [regex]::Escape($scriptUrl)) {
         throw "Stash override missing direct repository script URL: $scriptUrl"
     }
 }
 
-$vendorChunkUrl = 'https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/vendor/pinduoduo/9410-b8806e870a26db7d.js'
+$vendorChunkUrl = 'https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/vendor/pinduoduo/9410-b8806e870a26db7d.js'
 if ($scanScript -notmatch [regex]::Escape($vendorChunkUrl)) {
     throw 'Loon scan cleanup script must load the vendor chunk from the Loon resource tree'
 }

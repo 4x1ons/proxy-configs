@@ -118,6 +118,7 @@ proxy-groups:
   - name: OpenAI
     type: select
     proxies:
+      - OpenAI-Auto
       - Auto
       - DIRECT
       - Hong Kong
@@ -198,6 +199,19 @@ proxy-groups:
       - United Kingdom
       - Germany
       - Canada
+
+  - name: OpenAI-Auto
+    # 专属 OpenAI API 测速组：支持地区返回 401，受限地区返回 403，自动过滤受限地区节点。
+    type: url-test
+    include-all: true
+    exclude-filter: '(?i)(群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|机场|下次|版本|官址|备用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|好友|失联|\b(?:USE|USED|TOTAL|EXPIRE|EXPIRED|EMAIL|PANEL|CHANNEL|AUTHOR|NOTICE|TRAFFIC|REMAINING|RESET|BANDWIDTH)\d*\b|\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)'
+    url: https://api.openai.com/v1/models
+    expected-status: 401
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
 
   - name: Auto
     # 对所有订阅节点做自动测速；Proxy 只列组，不展开节点。
@@ -326,7 +340,8 @@ rule-providers:
     interval: 21600
     proxy: Proxy
 
-  # 私有网段规则直连更新：内容几乎不变，避免 Proxy 组未就绪时的回环依赖
+  # 国内网络直连 raw.githubusercontent.com 易超时失败，全部远程 MRS 统一经 Proxy 更新；
+  # Tailnet / NCSI 等私有与系统连通性规则已置于规则列表前列，作为本地兜底。
   Private-Domain:
     type: http
     behavior: domain
@@ -334,7 +349,7 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
     path: ./ruleset/stelliberty-private-domain.mrs
     interval: 86400
-    proxy: DIRECT
+    proxy: Proxy
 
   Private-IP:
     type: http
@@ -343,7 +358,7 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
     path: ./ruleset/stelliberty-private-ip.mrs
     interval: 86400
-    proxy: DIRECT
+    proxy: Proxy
 
   Spotify:
     type: http

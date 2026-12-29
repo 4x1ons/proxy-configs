@@ -1653,7 +1653,7 @@ def build_bundle(
     offline = snapshot_map is not None or source_dir is not None or resource_snapshots is not None
     use_fetch = (not offline) if fetch is None else bool(fetch)
     if publish_legacy_static is None:
-        publish_legacy_static = use_fetch
+        publish_legacy_static = False
 
     sources = load_sources(
         targets,
@@ -2224,7 +2224,8 @@ def main(argv: Sequence[str] | None = None, *, pipeline: "Pipeline | None" = Non
     parser.add_argument("--force", action="store_true", help="rebuild even when the fingerprint matches")
     parser.add_argument("--dry-run", action="store_true", help="convert + validate in a temp dir, write nothing")
     parser.add_argument("--json-report", default=None, help="write a machine-readable build report")
-    parser.add_argument("--no-legacy-static", action="store_true", help="do not mirror historical static assets")
+    parser.add_argument("--legacy-static", action="store_true", help="mirror historical static assets (sub-store-*.min.js)")
+    parser.add_argument("--no-legacy-static", action="store_true", help="do not mirror historical static assets (default)")
     parser.add_argument("--quiet", action="store_true", help="suppress progress output")
     args = parser.parse_args(argv)
 
@@ -2272,7 +2273,7 @@ def main(argv: Sequence[str] | None = None, *, pipeline: "Pipeline | None" = Non
             fetch=False if (source_dir is not None) else None,
             force=args.force,
             dry_run=args.dry_run,
-            publish_legacy_static=False if args.no_legacy_static else None,
+            publish_legacy_static=bool(args.legacy_static and not args.no_legacy_static),
             pipeline=pipeline,
             log=emit,
         )

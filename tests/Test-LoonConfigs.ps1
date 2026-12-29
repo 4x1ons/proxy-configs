@@ -142,21 +142,28 @@ foreach ($platform in $configs.Keys) {
         '^DOMAIN-SUFFIX,\s*ts\.net,\s*DIRECT\s*$',
         '^DOMAIN-SUFFIX,\s*tailscale\.com,\s*DIRECT\s*$',
         '^IP-CIDR,\s*100\.64\.0\.0/10,\s*DIRECT,\s*no-resolve\s*$',
-        '^IP-CIDR6,\s*fd7a:115c:a1e0::/48,\s*DIRECT,\s*no-resolve\s*$'
+        '^IP-CIDR6,\s*fd7a:115c:a1e0::/48,\s*DIRECT,\s*no-resolve\s*$',
+        '^DOMAIN,\s*cable\.auth\.com,\s*DIRECT\s*$',
+        '^DOMAIN,\s*app-site-association\.cdn-apple\.com,\s*DIRECT\s*$',
+        '^DOMAIN,\s*app-site-association\.networking\.apple,\s*DIRECT\s*$',
+        '^DOMAIN,\s*cable\.ua5v\.com,\s*DIRECT\s*$'
     )) {
-        Assert-Match $rules "(?m)$pattern" "$platform missing a Tailscale direct rule"
+        Assert-Match $rules "(?m)$pattern" "$platform missing a Tailscale or Passkey direct rule"
     }
     if ($rules.IndexOf('DOMAIN-SUFFIX, ts.net, DIRECT') -gt $rules.IndexOf('FINAL, Proxy')) {
         throw "$platform Tailscale rules must precede FINAL"
     }
+    if ($rules.IndexOf('DOMAIN, cable.auth.com, DIRECT') -gt $rules.IndexOf('FINAL, Proxy')) {
+        throw "$platform Passkey rules must precede FINAL"
+    }
 
     $remoteRules = Get-Section $config 'Remote Rule'
     if ($platform -eq 'macOS') {
-        Assert-Match $remoteRules '(?m)/darkings/lat3ncy-proxy-configs/main/loon/rules/zed\.list,\s*policy=DIRECT,\s*tag=Zed,' 'macOS missing Zed direct rule'
+        Assert-Match $remoteRules '(?m)/4x1ons/proxy-configs/main/loon/rules/zed\.list,\s*policy=Proxy,\s*tag=Zed,' 'macOS missing Zed proxy rule'
     } else {
         Assert-NoMatch $remoteRules '(?m)/loon/rules/zed\.list,' 'iOS must not contain the desktop-only Zed rule'
     }
-    Assert-Match $remoteRules '(?m)/darkings/lat3ncy-proxy-configs/main/loon/rules/microsoft-cn\.list,\s*policy=DIRECT,\s*tag=Microsoft CN,' "$platform missing Microsoft China direct rule"
+    Assert-Match $remoteRules '(?m)/4x1ons/proxy-configs/main/loon/rules/microsoft-cn\.list,\s*policy=DIRECT,\s*tag=Microsoft CN,' "$platform missing Microsoft China direct rule"
     if ($remoteRules.IndexOf('/microsoft-cn.list') -gt $remoteRules.IndexOf('/Microsoft/Microsoft.list')) {
         throw "$platform Microsoft China direct rule must precede broad Microsoft rule"
     }

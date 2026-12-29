@@ -33,7 +33,7 @@ Assert-Match '(?m)^rule-providers:\s*$' 'Stelliberty override must own rule prov
 Assert-Match '(?m)^rules:\s*$' 'Stelliberty override must own routing rules'
 
 foreach ($group in @(
-    'Auto', 'Hong Kong', 'Taiwan', 'Japan', 'Singapore', 'United States',
+    'OpenAI-Auto', 'Auto', 'Hong Kong', 'Taiwan', 'Japan', 'Singapore', 'United States',
     'United Kingdom', 'Germany', 'Canada',
     'Proxy', 'Spotify', 'Telegram',
     'OpenAI', 'GitHub', 'Microsoft',
@@ -43,7 +43,7 @@ foreach ($group in @(
 }
 $subscriptionStatusFilter = '(?i)(群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|机场|下次|版本|官址|备用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|好友|失联|\b(?:USE|USED|TOTAL|EXPIRE|EXPIRED|EMAIL|PANEL|CHANNEL|AUTHOR|NOTICE|TRAFFIC|REMAINING|RESET|BANDWIDTH)\d*\b|\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)'
 $excludeFilterLines = [regex]::Matches($config, "(?m)^\s{4}exclude-filter:\s*'$([regex]::Escape($subscriptionStatusFilter))'\s*$")
-if ($excludeFilterLines.Count -ne 9) {
+if ($excludeFilterLines.Count -ne 10) {
     throw 'Every Stelliberty group that expands subscription nodes must exclude status entries'
 }
 foreach ($blockedName in @('香港 剩余流量 20GB', '日本 套餐到期', 'US Remaining 50GB', '新加坡 Bandwidth 100GB', '客服频道', 'Airport Notice', '2026-08-01')) {
@@ -87,9 +87,22 @@ foreach ($group in $selectGroups) {
         throw "Application group must not expand every subscription node: $group"
     }
 }
+$openAiAutoBlock = [regex]::Match($config, '(?ms)^\s{2}- name: OpenAI-Auto\s*\r?\n.*?(?=^\s{2}- name:)').Value
+if (-not $openAiAutoBlock) { throw 'Missing OpenAI-Auto group block' }
+if ($openAiAutoBlock -notmatch '(?m)^\s{4}type:\s*url-test\s*$') { throw 'OpenAI-Auto must be type: url-test' }
+if ($openAiAutoBlock -notmatch '(?m)^\s{4}include-all:\s*true\s*$' -or $openAiAutoBlock -notmatch '(?m)^\s{4}exclude-filter:') {
+    throw 'OpenAI-Auto must test every subscription node with exclude-filter'
+}
+if ($openAiAutoBlock -notmatch '(?m)^\s{4}url:\s*https://api\.openai\.com/v1/models\s*$') { throw 'OpenAI-Auto must probe OpenAI models endpoint' }
+if ($openAiAutoBlock -notmatch '(?m)^\s{4}expected-status:\s*401\s*$') { throw 'OpenAI-Auto must expect HTTP 401' }
+if ($openAiAutoBlock -notmatch '(?m)^\s{4}lazy:\s*true\s*$') { throw 'OpenAI-Auto must use lazy testing' }
+$openAiBlock = [regex]::Match($config, '(?ms)^\s{2}- name: OpenAI\s*\r?\n.*?(?=^\s{2}- name:)').Value
+if ($openAiBlock -notmatch '(?ms)proxies:\s*\r?\n\s{6}- OpenAI-Auto\s*\r?\n\s{6}- Auto\s*$') {
+    throw 'OpenAI group must default to OpenAI-Auto then Auto'
+}
 $topLevelOrder = @(
     'Proxy', 'Spotify', 'Telegram', 'OpenAI', 'GitHub', 'Microsoft', 'Steam', 'Google', 'YouTube',
-    'Auto', 'Hong Kong', 'Taiwan', 'Japan', 'Singapore', 'United States',
+    'OpenAI-Auto', 'Auto', 'Hong Kong', 'Taiwan', 'Japan', 'Singapore', 'United States',
     'United Kingdom', 'Germany', 'Canada'
 )
 $lastTopLevelPosition = -1
@@ -99,7 +112,7 @@ foreach ($group in $topLevelOrder) {
     if ($position -le $lastTopLevelPosition) { throw "Top-level proxy group is out of order: $group" }
     $lastTopLevelPosition = $position
 }
-if (([regex]::Matches($config, '(?m)^\s{4}tolerance:\s*150\s*$')).Count -ne 9) { throw 'Auto and all 8 regional groups must use the 150ms latency tolerance' }
+if (([regex]::Matches($config, '(?m)^\s{4}tolerance:\s*150\s*$')).Count -ne 10) { throw 'OpenAI-Auto, Auto, and all 8 regional groups must use the 150ms latency tolerance' }
 if (([regex]::Matches($config, '(?m)^\s{4}expected-status:\s*204\s*$')).Count -ne 9) {
     throw 'Auto and all 8 regional groups must require HTTP 204'
 }
@@ -128,9 +141,9 @@ $providers = @(
 foreach ($provider in $providers) {
     Assert-Match "(?m)^\s{2}$([regex]::Escape($provider)):\s*$" "Missing rule provider: $provider"
 }
-if (([regex]::Matches($config, '(?m)^\s{4}proxy:\s*DIRECT\s*$')).Count -ne 2) { throw 'Private rule providers must update via DIRECT' }
-if (([regex]::Matches($config, '(?m)^\s{4}proxy:\s*Proxy\s*$')).Count -ne ($providers.Count - 2)) {
-    throw 'Every GitHub rule provider must update through Proxy (except Private)'
+if (([regex]::Matches($config, '(?m)^\s{4}proxy:\s*DIRECT\s*$')).Count -ne 0) { throw 'GitHub raw rule providers must not use DIRECT' }
+if (([regex]::Matches($config, '(?m)^\s{4}proxy:\s*Proxy\s*$')).Count -ne $providers.Count) {
+    throw 'Every GitHub rule provider must update through Proxy'
 }
 Assert-NoMatch '(?m)^\s+- name:\s*Windows-' 'Visible proxy group names must not use a Windows prefix'
 Assert-NoMatch '(?m)^\s{2}Windows-[^:]+:\s*$' 'Rule provider names must not use a Windows prefix'

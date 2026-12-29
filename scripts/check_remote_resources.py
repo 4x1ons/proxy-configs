@@ -22,7 +22,7 @@ def probe(url: str) -> tuple[str, int | None, str | None]:
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "lat3ncy-proxy-configs-ci",
+            "User-Agent": "proxy-configs-ci",
             "Range": "bytes=0-0",
             "Accept": "*/*",
         },

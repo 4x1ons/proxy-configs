@@ -76,8 +76,8 @@ http:
 
 script-providers:
   pinduoduo-homepage-cleanup:
-    url: https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/loon/scripts/pinduoduo-homepage-cleanup.js
+    url: https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/loon/scripts/pinduoduo-homepage-cleanup.js
     interval: 86400
   pinduoduo-scan-cleanup:
-    url: https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/loon/scripts/pinduoduo-scan-cleanup.js
+    url: https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/loon/scripts/pinduoduo-scan-cleanup.js
     interval: 86400

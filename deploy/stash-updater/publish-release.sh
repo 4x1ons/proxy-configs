@@ -899,6 +899,10 @@ if ! copy_forward_assets "$STAGING"; then
     transaction_fail "内容寻址资产 copy-forward 失败" "$EX_VALIDATION"
 fi
 
+if ! chmod -R u=rwX,go=rX "$STAGING"; then
+    transaction_fail "无法规范发布目录权限：$STAGING" "$EX_STATE"
+fi
+
 if ! mv "$STAGING" "$RELEASE_DIR"; then
     transaction_fail "无法将暂存目录原子移动到版本目录：$RELEASE_DIR" "$EX_VALIDATION"
 fi

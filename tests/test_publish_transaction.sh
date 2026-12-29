@@ -866,6 +866,7 @@ expect_contains "Caddyfile host 使用占位符渲染值" "$render_root/Caddyfil
 expect_contains "Caddyfile root 使用渲染值" "$render_root/Caddyfile" "root * /srv"
 expect_contains "Caddyfile hashed 规则锚定 12 位内容寻址前缀" "$render_root/Caddyfile" '[0-9a-f]{12}-'
 expect_contains "Caddyfile legacy 脚本缓存需 revalidate" "$render_root/Caddyfile" 'no-cache, must-revalidate'
+expect_contains "Caddyfile metadata 规则存在" "$render_root/Caddyfile" '@metadata path /targets.json /.build-manifest.json'
 expect_contains "Caddyfile hashed 脚本缓存 immutable" "$render_root/Caddyfile" 'immutable'
 legacy_line="$(grep -n '@legacy_scripts path_regexp' "$render_root/Caddyfile" | head -n 1 | cut -d: -f1)"
 hashed_line="$(grep -n '@hashed_scripts path_regexp' "$render_root/Caddyfile" | head -n 1 | cut -d: -f1)"

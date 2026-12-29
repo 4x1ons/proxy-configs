@@ -162,7 +162,7 @@ def main() -> int:
     stale = _stale_self_hosted_hosts(html, public_host)
     if stale:
         fail("index.html 仍包含旧站点域名: " + ", ".join(sorted(stale)))
-    if "raw.githubusercontent.com/darkings/lat3ncy-proxy-configs" in html:
+    if "raw.githubusercontent.com/4x1ons/proxy-configs" in html:
         # GitHub raw install URLs remain valid for other profiles, but the
         # self-hosted KeLee install entry must not fall back to them.
         if expected_prefix not in html:

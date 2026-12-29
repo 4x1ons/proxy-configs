@@ -4,7 +4,7 @@
 # Author: https://t.me/iKeLee
 # Source: https://raw.githubusercontent.com/luestr/ProxyResource/main/Tool/Loon/Lcf/zh-CN/Loon_Auto_Select_Config_By_iKeLee.lcf
 # License: CC BY-NC-SA 4.0
-# Customized for lat3ncy-proxy-configs; add private subscriptions and MITM material locally.
+# Customized for proxy-configs; add private subscriptions and MITM material locally.
 
 [General]
 ip-mode=dual
@@ -35,7 +35,7 @@ bypass-tun={{BYPASS_TUN}}
 [Remote Proxy]
 
 [Remote Filter]
-全球节点=NameRegex, FilterKey="^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|机场|下次|版本|官址|备用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EXPIRED|EMAIL|PANEL|CHANNEL|AUTHOR|TRAFFIC|REMAINING|RESET|BANDWIDTH)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)))).*$"
+全球节点=NameRegex, FilterKey="^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|机场|下次|版本|官址|备用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EXPIRED|EMAIL|PANEL|CHANNEL|AUTHOR|TRAFFIC|REMAINING|RESET|BANDWIDTH)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)))).*$"
 香港节点=NameRegex, FilterKey="^(?=.*((?i)🇭🇰|香港|(\b(HK|HKG|Hong)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|官网|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|(\b(GAME|USE|USED|TOTAL|EXPIRE|EXPIRED|TRAFFIC|REMAINING|RESET|BANDWIDTH)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)))).*$"
 台湾节点=NameRegex, FilterKey="^(?=.*((?i)🇹🇼|台湾|(\b(TW|TWN|Tai|Taiwan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|官网|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|(\b(GAME|USE|USED|TOTAL|EXPIRE|EXPIRED|TRAFFIC|REMAINING|RESET|BANDWIDTH)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)))).*$"
 日本节点=NameRegex, FilterKey="^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|JPN|Japan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|官网|订阅|剩余|流量|套餐|到期|过期|有效期|已用|重置|(\b(GAME|USE|USED|TOTAL|EXPIRE|EXPIRED|TRAFFIC|REMAINING|RESET|BANDWIDTH)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)))).*$"
@@ -65,6 +65,10 @@ DOMAIN-SUFFIX, ts.net, DIRECT
 DOMAIN-SUFFIX, tailscale.com, DIRECT
 IP-CIDR, 100.64.0.0/10, DIRECT, no-resolve
 IP-CIDR6, fd7a:115c:a1e0::/48, DIRECT, no-resolve
+DOMAIN, cable.auth.com, DIRECT
+DOMAIN, app-site-association.cdn-apple.com, DIRECT
+DOMAIN, app-site-association.networking.apple, DIRECT
+DOMAIN, cable.ua5v.com, DIRECT
 FINAL, Proxy
 
 [Remote Rule]
@@ -74,7 +78,7 @@ https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Telegram/Telegram.list, policy=Telegram, tag=Telegram, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/OpenAI/OpenAI.list, policy=OpenAI, tag=OpenAI, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/GitHub/GitHub.list, policy=GitHub, tag=GitHub, enabled=true
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/rules/microsoft-cn.list, policy=DIRECT, tag=Microsoft CN, enabled=true
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/rules/microsoft-cn.list, policy=DIRECT, tag=Microsoft CN, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Microsoft/Microsoft.list, policy=Microsoft, tag=Microsoft, enabled=true
 @@PRE_REMOTE_RULES@@
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Apple/Apple.list, policy=DIRECT, tag=Apple Direct, enabled=true

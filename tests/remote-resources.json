@@ -28,10 +28,13 @@
     "sub-store-org.github.io",
     "t.me",
     "www.gstatic.com",
-    "sub-store.vercel.app"
+    "sub-store.vercel.app",
+    "www.google.com",
+    "api.telegram.org",
+    "api.openai.com"
   ],
   "local_first_prefixes": [
-    "https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/",
-    "https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/"
+    "https://raw.githubusercontent.com/4x1ons/proxy-configs/main/",
+    "https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/"
   ]
 }

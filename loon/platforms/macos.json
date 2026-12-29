@@ -9,7 +9,7 @@
   ],
   "POST_APP_GROUPS": [],
   "PRE_REMOTE_RULES": [
-    "https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/rules/zed.list, policy=DIRECT, tag=Zed, enabled=true",
+    "https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/rules/zed.list, policy=Proxy, tag=Zed, enabled=true",
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/SteamCN/SteamCN.list, policy=DIRECT, tag=Steam CN, enabled=true",
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Steam/Steam.list, policy=Steam, tag=Steam, enabled=true"
   ],

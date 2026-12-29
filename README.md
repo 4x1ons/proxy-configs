@@ -7,31 +7,31 @@
 Loon iOS：
 
 ```text
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon-ios.lcf
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon-ios.lcf
 ```
 
 Loon macOS：
 
 ```text
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon-macos.lcf
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon-macos.lcf
 ```
 
 Stash iOS：
 
 ```text
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/stash-ios.yaml
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/stash-ios.yaml
 ```
 
 Stash iOS 直连镜像（jsDelivr）：
 
 ```text
-https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/stash-ios.yaml
+https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/stash-ios.yaml
 ```
 
 Stelliberty Windows：
 
 ```text
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/stelliberty-override.yaml
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/stelliberty-override.yaml
 ```
 
 Loon 配置使用对应 Raw 链接导入，导入后需在本地添加节点订阅并生成、安装 MITM 证书。Stash 配置不会保存私人机场 URL，而是从设备本机名为 `ios` 的 Sub-Store 订阅读取节点；Tailscale 使用配置内的原生节点单独完成交互认证，不需要把 `auth-key` 写入文件。Windows YAML 不包含节点，不能作为普通订阅单独激活，需要在 Stelliberty 中作为远程 YAML 覆写绑定到节点订阅或内置 Sub-Store 的 ClashMeta 输出。
@@ -44,7 +44,7 @@ Loon 配置使用对应 Raw 链接导入，导入后需在本地添加节点订�
 
 香港、台湾、日本、新加坡、美国是五个地区自动测速组（600 秒一次），节点由 `[Remote Filter]` 从订阅里筛出；`Auto` 组对所有全球节点做自动测速（600 秒一次）。全球和地区节点筛选都会排除订阅状态节点，包括“剩余流量、套餐到期、有效期、已用、重置”以及对应英文名称，防止信息节点进入策略组。
 
-顶层策略顺序为 Proxy、各应用组、Auto 和五个地区组。Proxy 默认使用 Auto，也可切换地区、DIRECT 或全球节点；应用组可直接选择 Proxy、DIRECT 和地区组。策略组均带图标；macOS 额外使用独立 Zed 策略处理 `zed.dev` 桌面服务。Microsoft 中国区服务优先直连，需代理的服务进入对应策略；macOS 的 Steam 中国区下载/CDN 也优先直连；Apple（含 iCloud）服务与 Zed 桌面服务整体直连，不设策略组，保证两端同步链路最短。Microsoft 中国区列表由 `domain-list-community` 中递归解析出的 `@cn` 条目生成，并置于 Microsoft 宽规则之前。
+顶层策略顺序为 Proxy、各应用组、Auto 和五个地区组。Proxy 默认使用 Auto，也可切换地区、DIRECT 或全球节点；应用组可直接选择 Proxy、DIRECT 和地区组。策略组均带图标；Apple（含 iCloud）服务整体直连，不设策略组，保证两端同步链路最短；macOS 的 `zed.dev` 桌面服务不设独立策略组，直接走 `Proxy`（与 Windows 端一致，避免国内直连编辑预测间歇性重置）。两端 `[Rule]` 中均内置 Passkey 跨设备认证直连规则（`cable.auth.com`、`cable.ua5v.com` 及 `app-site-association.*`）。Microsoft 中国区服务优先直连，需代理的服务进入对应策略；macOS 的 Steam 中国区下载/CDN 也优先直连。Microsoft 中国区列表由 `domain-list-community` 中递归解析出的 `@cn` 条目生成，并置于 Microsoft 宽规则之前。
 
 ### iOS 配置
 
@@ -65,7 +65,7 @@ Sub-Store 由 Stash 自带（配置页「创建/工具」菜单里的 Sub-Store 
 如果使用名称同为 `ios` 的组合订阅，添加并启用下面的覆写。它只把 `SubStore.url` 和 `subscribe-url` 同步切换到 `http://sub.store/download/collection/ios?target=Stash`，保留策略组、缓存路径和健康检查。单条订阅与组合订阅的下载接口不同，仅把组合订阅命名为 `ios` 不会自动切换。组合流量信息需要在 Sub-Store 中另行设置合并处理，主配置不能自行合并多个机场的流量/到期信息；详见 [Sub-Store 组合订阅文档](https://sub-store-org.github.io/doc/subscription/collection)。
 
 ```text
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/stash/overrides/substore-ios-collection.stoverride
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/stash/overrides/substore-ios-collection.stoverride
 ```
 
 ### 通行密钥跨设备认证
@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/stash/over
 本仓库的 `stash-ios.yaml` 已包含这四条规则，使用上面的 Raw 链接时无需再启用下面的覆写。换用其他 Stash 配置，或希望把这组放行单独做成可开关的覆写时，可以启用 `stash/overrides/passkey-direct.stoverride`；覆写中的 `rules` 会插到原规则列表前面，订阅更新后仍然保留：
 
 ```text
-https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/stash/overrides/passkey-direct.stoverride
+https://raw.githubusercontent.com/4x1ons/proxy-configs/main/stash/overrides/passkey-direct.stoverride
 ```
 
 启用覆写后保持首页为「规则模式」，重新加载配置并重新扫码；可在「连接」记录中搜索 `cable.auth.com`，确认它命中 `DIRECT`。
@@ -117,7 +117,7 @@ Windows 版用于 Stelliberty 的 Mihomo 内核，以单个远程 YAML 覆写叠
 
 单 YAML 完整接管节点订阅的 DNS、嗅探、策略组和分流规则，同时继续使用订阅提供的节点。嗅探采用保守模式，不改写目标地址，并跳过局域网、MagicDNS、Tailscale 控制域名及 Tailnet IPv4/IPv6。配置将这些私有网络和 Windows 联网检测置于规则最前；Cats-Team AdRules 每 6 小时更新，MetaCubeX 私有网络及国内外分流 MRS 每天更新。
 
-Windows 版的 Proxy 只列 Auto、DIRECT 与八个地区自动测速组（`url-test`，1800 秒间隔、150ms 容差、懒测速，不展开具体节点），Auto 对所有订阅节点做自动测速；OpenAI、GitHub、Microsoft、Steam、Google、YouTube、Spotify、Telegram 等应用策略组只提供 Auto、DIRECT 和地区组，避免重复展开全部节点。Zed 流量进入 Proxy，避免其 Cloudflare 编辑预测请求被直连网络间歇性重置；Apple（含 iCloud）流量完全直连，不经过任何策略组。Apple/iCloud 域名在 `fake-ip-filter` 中返回真实 IP，客户端（含不走系统代理的后台同步组件）直连真实节点，避免假地址中转。BYOK 模型接口继续使用对应服务或最终代理规则。Google 覆盖搜索、Gmail、Drive、Gemini 等服务；YouTube 使用更具体的独立规则并优先匹配。自动纳入订阅节点的策略组通过统一的 `exclude-filter` 排除流量、到期、客服、公告、频道等信息节点。
+Windows 版的 Proxy 只列 Auto、DIRECT 与八个地区自动测速组（`url-test`，1800 秒间隔、150ms 容差、懒测速，不展开具体节点），Auto 对所有订阅节点做自动测速；`OpenAI` 默认走 `OpenAI-Auto` 专属测速组（探测 `api.openai.com/v1/models` 期望 `401` 以自动过滤 `403` 受限地区节点）；其余应用策略组只提供 Auto、DIRECT 和地区组，避免重复展开全部节点。全部远程 MRS 规则均经 `Proxy` 更新（含 `Private-Domain` / `Private-IP`），避免国内直连 GitHub Raw 超时失败。Zed 流量进入 Proxy，避免其 Cloudflare 编辑预测请求被直连网络间歇性重置；Apple（含 iCloud）流量完全直连，不经过任何策略组。Apple/iCloud 域名在 `fake-ip-filter` 中返回真实 IP，客户端（含不走系统代理的后台同步组件）直连真实节点，避免假地址中转。BYOK 模型接口继续使用对应服务或最终代理规则。Google 覆盖搜索、Gmail、Drive、Gemini 等服务；YouTube 使用更具体的独立规则并优先匹配。自动纳入订阅节点的策略组通过统一的 `exclude-filter` 排除流量、到期、客服、公告、频道等信息节点。
 
 OneDrive 保留独立规则集，但流量并入 Microsoft 策略。Microsoft、Steam 的中国区下载/CDN 子集优先直连，商店、社区和国际服务进入对应策略组；Apple 全部服务（含 iCloud 同步与 APNs 推送）直连。Windows 版把 Microsoft 身份与 Graph 端点（`login.microsoftonline.com`、`graph.microsoft.com`）显式直连，OneDrive 仍并入 Microsoft 策略；Google 静态/存储端点（`dl.google.com`、`*.gstatic.com`、`storage.googleapis.com` 等）不设直连——实测这些域名在 IPv4 上按 IP 过滤、国内 DoH 又会返回污染地址，而 mihomo 的 DIRECT 不重试，结果卡在 TLS 握手，仍交给 Google 策略组。影视采集站 CDN（lzcdn28/31/32.com 及其 CNAME 域 alzcname.com）使用 GeoDNS 动态边缘节点，直连避免代理出口冷连接拖慢模拟器播放首帧。Windows 配置不加入 TikTok、抖音、拼多多等移动 App 专项规则，也不包含 HTTPS 响应重写。
 

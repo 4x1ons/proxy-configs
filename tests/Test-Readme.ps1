@@ -24,14 +24,14 @@ for ($i = 1; $i -lt $positions.Count; $i++) {
     if ($positions[$i] -le $positions[$i - 1]) { throw 'README headings are out of order' }
 }
 
-$base = 'https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/'
+$base = 'https://raw.githubusercontent.com/4x1ons/proxy-configs/main/'
 foreach ($file in @('loon-ios.lcf', 'loon-macos.lcf', 'stash-ios.yaml', 'stelliberty-override.yaml')) {
     $url = "$base$file"
     if ($readme -notmatch [regex]::Escape($url)) { throw "Missing download URL: $file" }
     $codeBlock = '(?m)^```text\r?\n{0}\r?\n```\s*$' -f [regex]::Escape($url)
     if ($readme -notmatch $codeBlock) { throw "Download URL must use its own text code block: $file" }
 }
-$directStashUrl = 'https://cdn.jsdelivr.net/gh/darkings/lat3ncy-proxy-configs@main/stash-ios.yaml'
+$directStashUrl = 'https://cdn.jsdelivr.net/gh/4x1ons/proxy-configs@main/stash-ios.yaml'
 if ($readme -notmatch [regex]::Escape($directStashUrl)) { throw 'Missing direct Stash jsDelivr URL' }
 $directStashCodeBlock = '(?m)^```text\r?\n{0}\r?\n```\s*$' -f [regex]::Escape($directStashUrl)
 if ($readme -notmatch $directStashCodeBlock) { throw 'Direct Stash URL must use its own text code block' }

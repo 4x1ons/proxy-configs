@@ -9,7 +9,7 @@
 let body = $response.body || "";
 
 const oldChunk = "https://pfile.pddpic.com/mdkd/mdkd/_next/static/chunks/9410-b8806e870a26db7d.js";
-const newChunk = "https://raw.githubusercontent.com/darkings/lat3ncy-proxy-configs/main/loon/vendor/pinduoduo/9410-b8806e870a26db7d.js";
+const newChunk = "https://raw.githubusercontent.com/4x1ons/proxy-configs/main/loon/vendor/pinduoduo/9410-b8806e870a26db7d.js";
 
 function replaceAllText(text, from, to) {
   let pos = text.indexOf(from);

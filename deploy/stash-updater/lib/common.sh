@@ -855,6 +855,11 @@ sync_state() {
         rm -rf "$tmp" 2>/dev/null || true
         return 1
     fi
+    if ! chmod -R u=rwX,go=rX "$tmp/stash/overrides/kelee"; then
+        warn "状态同步失败：规范目录权限出错：$tmp/stash/overrides/kelee"
+        rm -rf "$tmp" 2>/dev/null || true
+        return 1
+    fi
     mkdir -p "$DATA_DIR/stash/overrides" || {
         warn "状态同步失败：无法创建 $DATA_DIR/stash/overrides"
         rm -rf "$tmp" 2>/dev/null || true
@@ -887,11 +892,27 @@ compose_up() {
 }
 
 wait_container_running() {
-    local attempt status
+    local attempt status probe_attempt
     for ((attempt = 1; attempt <= STASH_CONTAINER_ATTEMPTS; attempt++)); do
         status="$(docker inspect --format '{{.State.Status}}' "$STASH_CONTAINER_NAME" 2>/dev/null || true)"
         if [[ "$status" == "running" ]]; then
             log "容器 $STASH_CONTAINER_NAME 状态：running（第 $attempt 次检查）"
+            # Wait briefly for the listener socket so the first health-check probe
+            # does not hit a transient connection reset right after recreate.
+            if [[ "${STASH_CONTAINER_DELAY:-0}" != "0" && -n "${STASH_HEALTH_HOST:-}" && -n "${STASH_HTTP_PORT:-}" ]] &&
+                command -v python3 >/dev/null 2>&1; then
+                for ((probe_attempt = 1; probe_attempt <= 10; probe_attempt++)); do
+                    if python3 - "$STASH_HEALTH_HOST" "$STASH_HTTP_PORT" <<'PY' >/dev/null 2>&1
+import socket, sys
+with socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=0.5):
+    pass
+PY
+                    then
+                        break
+                    fi
+                    sleep 0.2
+                done
+            fi
             return 0
         fi
         sleep "$STASH_CONTAINER_DELAY"

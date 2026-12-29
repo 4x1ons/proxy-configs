@@ -21,7 +21,7 @@ def fetch_list(name: str, cache: dict[str, str]) -> str:
 
     encoded_name = urllib.parse.quote(name, safe="-_@.")
     url = SOURCE_ROOT + encoded_name
-    request = urllib.request.Request(url, headers={"User-Agent": "lat3ncy-proxy-configs"})
+    request = urllib.request.Request(url, headers={"User-Agent": "proxy-configs"})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             cache[name] = response.read().decode("utf-8")

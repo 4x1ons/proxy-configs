@@ -26,9 +26,10 @@ SELECT_GROUPS = ("Proxy", "Spotify", "Telegram", "OpenAI", "GitHub", "Microsoft"
 # treated as usable nodes. The template no longer carries this filter (Proxy now
 # lists only groups), so the generator keeps the single source of truth here.
 STATUS_NODE_FILTER = (
-    r"(?i)^(?!Tailscale(?:-Node)?$)(?!.*(?:群|邀请|返利|官网|客服|订阅|剩余|流量|套餐|到期|过期"
-    r"|有效期|已用|重置|机场|通知|频道|教程|更新|作者|\b(?:USE|USED|TOTAL|EXPIRE|EXPIRED|TRAFFIC"
-    r"|REMAINING|RESET|BANDWIDTH)\d*\b|\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)).+$"
+    r"(?i)^(?!Tailscale(?:-Node)?$)(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|流量|套餐|到期|过期"
+    r"|有效期|已用|重置|机场|下次|版本|官址|备用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示"
+    r"|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|好友|失联|\b(?:USE|USED|TOTAL|EXPIRE|EXPIRED|EMAIL|PANEL"
+    r"|CHANNEL|AUTHOR|NOTICE|TRAFFIC|REMAINING|RESET|BANDWIDTH)\d*\b|\d{4}-\d{2}-\d{2}|\b\d+(?:\.\d+)?\s*[MGTP]B\b)).+$"
 )
 
 # A country flag always works (including countries not in this table). These
