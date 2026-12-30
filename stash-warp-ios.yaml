@@ -1,9 +1,14 @@
 # Stash iOS WARP configuration
-# Requires Stash iOS 5.1+ (native Tailscale, smart proxy group, exclude-filter, dialer-proxy, MASQUE, and url-test regional groups).
-# Designed to pair with built-in Sub-Store (2.17.36 / 2.46.2) via local subscription named "warp":
+# Requires Stash iOS 5.1+ (native Tailscale, exclude-filter, dialer-proxy, MASQUE, and url-test regional groups).
+# Designed for China Telecom networks with built-in Sub-Store (2.17.36 / 2.46.2) via local subscription named "warp":
 #   http://sub.store/download/warp?target=Stash
-# In Sub-Store, add a script operator to flatten WireGuard peers[0] fields to top level (removing amnezia-wg-option),
-# map MASQUE uri -> connect-uri, and cap WARP node counts to stay safely within the iOS Network Extension memory limit.
+# In Sub-Store, attach remote script stash/scripts/substore-warp-stash.js to flatten WireGuard peers,
+# map MASQUE uri -> connect-uri, order TCP MASQUE_H2 first, and cap WARP nodes (h2=14, h3=10, wg=10).
+# Group design:
+#   - Auto picks the fastest WARP node (lazy: false, interval: 300, tolerance: 50).
+#   - Proxy & app groups stay minimal: [Auto, DIRECT, <Countries...>] (OpenAI adds OpenAI-Auto).
+#   - All 5 country groups auto-test (lazy: false, interval: 300, tolerance: 150).
+#   - Bottom carrier group "🚀 节点选择" (required by chain dialer-proxy) defaults to Auto.
 # Does not contain private subscription URLs, passwords, tokens, or auth keys.
 
 mode: rule
@@ -84,17 +89,13 @@ proxy-groups:
   - name: Proxy
     type: select
     proxies:
-      - "🚀 节点选择"
-      - WireGuard
-      - MASQUE-H2
-      - MASQUE-H3
-      - "🏠 落地选择"
+      - Auto
+      - DIRECT
       - United States
       - Japan
       - South Korea
       - Singapore
       - United Kingdom
-      - DIRECT
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
 
   - name: Tailscale
@@ -105,75 +106,142 @@ proxy-groups:
 
   - name: Spotify
     type: select
-    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Spotify.png
 
   - name: Telegram
     type: select
-    proxies: ["🚀 节点选择", Telegram-Auto, WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Telegram.png
 
   - name: OpenAI
     type: select
-    proxies: ["🚀 节点选择", OpenAI-Auto, WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [OpenAI-Auto, Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/OpenAI.png
 
   - name: GitHub
     type: select
-    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/github.png
 
   - name: Microsoft
     type: select
-    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Microsoft.png
 
   - name: Google
     type: select
-    proxies: ["🚀 节点选择", Google-Auto, WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png
 
   - name: YouTube
     type: select
-    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/YouTube.png
 
   - name: TikTok
     type: select
-    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/TikTok.png
 
-  # 载体组：必须保留且只包含纯 WARP 节点/组（供全部链式国家节点 dialer-proxy: "🚀 节点选择" 引用）
-  - name: "🚀 节点选择"
-    type: select
-    proxies:
-      - WARP-Smart
-      - WireGuard
-      - MASQUE-H2
-      - MASQUE-H3
-      - DIRECT
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
-
-  - name: WARP-Smart
-    # Stash 5.1 原生 smart 组：按真实连接延迟与失败率动态选优，不做定时全量测速，降低 iOS 内存开销。
-    type: smart
-    use:
-      - SubStore
-    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
-    exclude-filter: '^Tailscale(?:-Node)?$'
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
-
-  - name: WireGuard
+  # 自动选择最快 WARP 节点（搭配 Sub-Store 脚本控制为 34 个节点，电信网络下启动快且省内存）
+  - name: Auto
     type: url-test
     use:
       - SubStore
-    filter: '^AmneziaWG-'
+    filter: '^(?:MASQUE_H2|MASQUE_H3|AmneziaWG)-'
     exclude-filter: '^Tailscale(?:-Node)?$'
     url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    tolerance: 50
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+
+  # 专属 OpenAI API 测速组：同时覆盖国家链式落地节点与 WARP 节点，自动过滤 403 受限地区
+  - name: OpenAI-Auto
+    type: url-test
+    use:
+      - SubStore
+    exclude-filter: '^Tailscale(?:-Node)?$'
+    url: https://api.openai.com/v1/models
+    expected-status: 401
     interval: 1800
     tolerance: 150
     lazy: true
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/OpenAI.png
+
+  # 5 个国家自动测速组（仅匹配链式 SOCKS5/HTTP/HTTPS 节点，数量轻量，启用 lazy: false 自动测速选优）
+  - name: United States
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:美国|美國|🇺🇸|\bUS(?:A)?\b|United[ -]?States)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+
+  - name: Japan
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:日本|东京|東京|大阪|🇯🇵|\bJP\b|Japan)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+
+  - name: South Korea
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:韩国|韓國|首尔|首爾|🇰🇷|\bKR\b|Korea)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+
+  - name: Singapore
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:新加坡|狮城|獅城|🇸🇬|\bSG\b|Singapore)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
+
+  - name: United Kingdom
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:英国|英國|伦敦|倫敦|🇬🇧|\bUK\b|\bGB\b|United[ -]?Kingdom)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 150
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/UK.png
+
+  # 底层链式载体组（置底保持界面清爽；供全部链式国家节点 dialer-proxy: "🚀 节点选择" 引用，默认跟随 Auto）
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - Auto
+      - MASQUE-H2
+      - MASQUE-H3
+      - WireGuard
+      - DIRECT
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
 
   - name: MASQUE-H2
     type: url-test
@@ -199,117 +267,17 @@ proxy-groups:
     lazy: true
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
-  - name: Google-Auto
+  - name: WireGuard
     type: url-test
     use:
       - SubStore
-    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
-    url: https://www.google.com/generate_204
-    expected-status: 204
+    filter: '^AmneziaWG-'
+    exclude-filter: '^Tailscale(?:-Node)?$'
+    url: https://www.gstatic.com/generate_204
     interval: 1800
     tolerance: 150
     lazy: true
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png
-
-  - name: Telegram-Auto
-    type: url-test
-    use:
-      - SubStore
-    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
-    url: https://api.telegram.org/robots.txt
-    expected-status: 200
-    interval: 1800
-    tolerance: 150
-    lazy: true
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Telegram.png
-
-  - name: OpenAI-Auto
-    type: url-test
-    use:
-      - SubStore
-    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
-    url: https://api.openai.com/v1/models
-    expected-status: 401
-    interval: 1800
-    tolerance: 150
-    lazy: true
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/OpenAI.png
-
-  # 落地出口总控组：默认首项为纯 WARP 载体，下方自动纳入全部非 WARP 链式国家节点
-  - name: "🏠 落地选择"
-    type: select
-    proxies:
-      - "🚀 节点选择"
-      - United States
-      - Japan
-      - South Korea
-      - Singapore
-      - United Kingdom
-    use:
-      - SubStore
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
-
-  # 5 个国家自动测速组（仅匹配链式 SOCKS5/HTTP/HTTPS 节点，数量轻量，安全启用 lazy: false）
-  - name: United States
-    type: url-test
-    use:
-      - SubStore
-    filter: '(?i)(?:美国|美國|🇺🇸|\bUS(?:A)?\b|United[ -]?States)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 200
-    lazy: false
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
-
-  - name: Japan
-    type: url-test
-    use:
-      - SubStore
-    filter: '(?i)(?:日本|东京|東京|大阪|🇯🇵|\bJP\b|Japan)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 200
-    lazy: false
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
-
-  - name: South Korea
-    type: url-test
-    use:
-      - SubStore
-    filter: '(?i)(?:韩国|韓國|首尔|首爾|🇰🇷|\bKR\b|Korea)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 200
-    lazy: false
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
-
-  - name: Singapore
-    type: url-test
-    use:
-      - SubStore
-    filter: '(?i)(?:新加坡|狮城|獅城|🇸🇬|\bSG\b|Singapore)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 200
-    lazy: false
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
-
-  - name: United Kingdom
-    type: url-test
-    use:
-      - SubStore
-    filter: '(?i)(?:英国|英國|伦敦|倫敦|🇬🇧|\bUK\b|\bGB\b|United[ -]?Kingdom)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 200
-    lazy: false
-    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/UK.png
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
 rule-providers:
   Cats-Team-AdRules:
