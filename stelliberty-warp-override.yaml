@@ -1,0 +1,584 @@
+# Stelliberty / Mihomo Windows YAML 覆写（WARP 专用版）
+# 专用于 CMToolbox/WARP.yaml 生成的节点订阅，保留原有 stelliberty-override.yaml 不变。
+# 通过 Stelliberty 覆写页（本地或远程来源）绑定到 WARP 订阅使用，由 Stelliberty 原生 Rust 引擎执行深度合并。
+# 设计要点：
+#   1. 保留 "🚀 节点选择" 纯 WARP 载体组，确保 VPN Gate / 链式落地节点的 dialer-proxy 不报错断链。
+#   2. 拆分为 MASQUE-H2 / MASQUE-H3 / AmneziaWG / WARP-Auto 协议测速组，全部 lazy: true + timeout: 8000，避免冷启动并发握手超时 -1。
+#   3. 适配 WARP 订阅中的国家落地节点（日本 / 韩国 / 美国 / 东南亚 / 欧洲）。
+#   4. 继承原有 DNS（ipv6: false 匹配 IPv4-only WARP 出口）、嗅探、Tailscale、Apple 直连、去广告与全部应用分流规则。
+#   5. 开启 unified-delay: true 与 tcp-concurrent: true，测速只计入真实往返延迟，避免把冷握手/TLS 计入延迟。
+# 不包含私人节点、订阅地址、密码或 Token，也不能作为普通订阅单独激活。
+
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.arpa"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "localhost.ptlogin2.qq.com"
+    - "*.msftncsi.com"
+    - "www.msftconnecttest.com"
+    - "+.ts.net"
+    - "+.tailscale.com"
+    # Apple 与 iCloud 完全直连：返回真实 IP，避免 fake-ip 中转，加速同步
+    - "+.apple.com"
+    - "+.apple.com.cn"
+    - "+.icloud.com"
+    - "+.icloud.com.cn"
+    - "+.icloud-content.com"
+    - "+.icloud-content.com.cn"
+    - "+.me.com"
+    - "+.mac.com"
+    - "+.mzstatic.com"
+    - "+.aaplimg.com"
+    - "+.cdn-apple.com"
+    - "+.apple-cloudkit.com"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  nameserver-policy:
+    "+.ts.net":
+      - system
+    "+.tailscale.com":
+      - system
+  respect-rules: false
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  force-dns-mapping: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports:
+        - 80
+        - 8080-8880
+    TLS:
+      ports:
+        - 443
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  skip-domain:
+    - "+.lan"
+    - "+.local"
+    - "+.ts.net"
+    - "+.tailscale.com"
+  skip-dst-address:
+    - 100.64.0.0/10
+    - fd7a:115c:a1e0::/48
+
+proxy-groups:
+  - name: Proxy
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: Spotify
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: Telegram
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: OpenAI
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - OpenAI-Auto
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: GitHub
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: Microsoft
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: Steam
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: Google
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  - name: YouTube
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - "🏠 落地选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+      - DIRECT
+
+  # 载体组：必须保留且只包含纯 WARP 节点/组（严禁放入 VPN Gate 落地节点，避免 dialer-proxy 循环依赖）
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - MASQUE-H2
+      - MASQUE-H3
+      - AmneziaWG
+      - WARP-Auto
+      - DIRECT
+
+  - name: MASQUE-H2
+    type: url-test
+    include-all: true
+    filter: '^MASQUE_H2-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: MASQUE-H3
+    type: url-test
+    include-all: true
+    filter: '^MASQUE_H3-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: AmneziaWG
+    type: url-test
+    include-all: true
+    filter: '^AmneziaWG-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: WARP-Auto
+    type: url-test
+    include-all: true
+    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: OpenAI-Auto
+    # 专属 OpenAI API 测速组：支持地区返回 401，受限地区返回 403，自动过滤受限节点。
+    type: url-test
+    include-all: true
+    filter: '^(?:MASQUE_H2|MASQUE_H3)-'
+    url: https://api.openai.com/v1/models
+    expected-status: 401
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  # 落地出口总控组：默认首项为纯 WARP 载体，下方自动纳入全部 VPN Gate / 链式落地节点
+  - name: "🏠 落地选择"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - Japan
+      - South Korea
+      - United States
+      - Southeast Asia
+      - Europe
+    include-all: true
+    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+
+  - name: Japan
+    type: url-test
+    include-all: true
+    filter: '(?i)(日本|东京|東京|大阪|🇯🇵|\bJP\b|Japan|Tokyo|Osaka)'
+    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 200
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: South Korea
+    type: url-test
+    include-all: true
+    filter: '(?i)(韩国|韓國|首尔|首爾|🇰🇷|\bKR\b|Korea|Seoul)'
+    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 200
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: United States
+    type: url-test
+    include-all: true
+    filter: '(?i)(美国|美國|🇺🇸|\bUS(?:A)?\b|United[ -]?States|America|Los[ -]?Angeles|San[ -]?Jose|Seattle|New[ -]?York)'
+    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 200
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: Southeast Asia
+    type: url-test
+    include-all: true
+    filter: '(?i)(新加坡|狮城|獅城|🇸🇬|\bSG\b|Singapore|泰国|泰國|🇹🇭|\bTH\b|Thailand|越南|🇻🇳|\bVN\b|Vietnam|印度尼西亚|印尼|🇮🇩|\bID\b|Indonesia|马来西亚|馬來西亞|🇲🇾|\bMY\b|Malaysia|菲律宾|菲律賓|🇵🇭|\bPH\b|Philippines)'
+    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 200
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+  - name: Europe
+    type: url-test
+    include-all: true
+    filter: '(?i)(英国|英國|伦敦|倫敦|🇬🇧|\bUK\b|\bGB\b|United[ -]?Kingdom|Britain|London|荷兰|荷蘭|🇳🇱|\bNL\b|Netherlands|波兰|波蘭|🇵🇱|\bPL\b|Poland|罗马尼亚|羅馬尼亞|🇷🇴|\bRO\b|Romania|德国|德國|法兰克福|柏林|🇩🇪|\bDE\b|Germany|法国|法國|🇫🇷|\bFR\b|France|瑞士|🇨🇭|\bCH\b|瑞典|🇸🇪|\bSE\b|意大利|🇮🇹|\bIT\b|西班牙|🇪🇸|\bES\b|芬兰|🇫🇮|挪威|🇳🇴|捷克|🇨🇿|奥地利|🇦🇹|乌克兰|🇺🇦|俄罗斯|🇷🇺)'
+    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 200
+    lazy: true
+    timeout: 8000
+    max-failed-times: 3
+
+rule-providers:
+  Cats-Team-AdRules:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/Cats-Team/AdRules/main/adrules-mihomo.mrs
+    path: ./ruleset/cats-team-adrules.mrs
+    interval: 21600
+    proxy: Proxy
+
+  # 国内网络直连 raw.githubusercontent.com 易超时失败，全部远程 MRS 统一经 Proxy 更新；
+  # Tailnet / NCSI 等私有与系统连通性规则已置于规则列表前列，作为本地兜底。
+  Private-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    path: ./ruleset/stelliberty-private-domain.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Private-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path: ./ruleset/stelliberty-private-ip.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    path: ./ruleset/stelliberty-spotify.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Telegram-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    path: ./ruleset/stelliberty-telegram-domain.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Telegram-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    path: ./ruleset/stelliberty-telegram-ip.mrs
+    interval: 86400
+    proxy: Proxy
+
+  OpenAI:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs
+    path: ./ruleset/stelliberty-openai.mrs
+    interval: 86400
+    proxy: Proxy
+
+  GitHub:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    path: ./ruleset/stelliberty-github.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Microsoft-CN:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft%40cn.mrs
+    path: ./ruleset/stelliberty-microsoft-cn.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    path: ./ruleset/stelliberty-microsoft.mrs
+    interval: 86400
+    proxy: Proxy
+
+  OneDrive:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs
+    path: ./ruleset/stelliberty-onedrive.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Steam-CN:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam%40cn.mrs
+    path: ./ruleset/stelliberty-steam-cn.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Steam:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
+    path: ./ruleset/stelliberty-steam.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Apple:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    path: ./ruleset/stelliberty-apple.mrs
+    interval: 86400
+    proxy: Proxy
+
+  YouTube:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    path: ./ruleset/stelliberty-youtube.mrs
+    interval: 86400
+    proxy: Proxy
+
+  Google:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    path: ./ruleset/stelliberty-google.mrs
+    interval: 86400
+    proxy: Proxy
+
+  CN-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./ruleset/stelliberty-cn-domain.mrs
+    interval: 86400
+    proxy: Proxy
+
+  NonCN-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs
+    path: ./ruleset/stelliberty-non-cn-domain.mrs
+    interval: 86400
+    proxy: Proxy
+
+  CN-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    path: ./ruleset/stelliberty-cn-ip.mrs
+    interval: 86400
+    proxy: Proxy
+
+# 本文件完整接管规则顺序：系统与私有网络优先，随后广告和桌面应用，最后国内外分流。
+rules:
+  - DOMAIN-SUFFIX,ts.net,DIRECT
+  - DOMAIN-SUFFIX,tailscale.com,DIRECT
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,msftncsi.com,DIRECT
+  - DOMAIN-SUFFIX,msftconnecttest.com,DIRECT
+  # 影视采集站 CDN：GeoDNS 动态边缘节点，直连避免代理出口冷连接拖慢模拟器播放首帧
+  - DOMAIN-SUFFIX,lzcdn28.com,DIRECT
+  - DOMAIN-SUFFIX,lzcdn31.com,DIRECT
+  - DOMAIN-SUFFIX,lzcdn32.com,DIRECT
+  - DOMAIN-SUFFIX,alzcname.com,DIRECT
+  - RULE-SET,Private-Domain,DIRECT
+  - RULE-SET,Private-IP,DIRECT,no-resolve
+  - RULE-SET,Cats-Team-AdRules,REJECT
+  - RULE-SET,Microsoft-CN,DIRECT
+  - RULE-SET,Steam-CN,DIRECT
+  - RULE-SET,Apple,DIRECT
+  # Microsoft 身份与 Graph 端点直连可用；OneDrive 仍经 RULE-SET,OneDrive 进入 Microsoft 策略组。
+  - DOMAIN-SUFFIX,login.microsoftonline.com,DIRECT
+  - DOMAIN-SUFFIX,graph.microsoft.com,DIRECT
+  - RULE-SET,OpenAI,OpenAI
+  - RULE-SET,GitHub,GitHub
+  - DOMAIN-SUFFIX,zed.dev,Proxy
+  - RULE-SET,OneDrive,Microsoft
+  - RULE-SET,Microsoft,Microsoft
+  - RULE-SET,Steam,Steam
+  - RULE-SET,YouTube,YouTube
+  - RULE-SET,Google,Google
+  - RULE-SET,Spotify,Spotify
+  - RULE-SET,Telegram-Domain,Telegram
+  - RULE-SET,Telegram-IP,Telegram,no-resolve
+  - RULE-SET,CN-Domain,DIRECT
+  - RULE-SET,NonCN-Domain,Proxy
+  - RULE-SET,CN-IP,DIRECT
+  - MATCH,Proxy
