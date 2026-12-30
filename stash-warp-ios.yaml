@@ -1,9 +1,10 @@
 # Stash iOS WARP configuration
 # Requires Stash iOS 5.1+ (native Tailscale, exclude-filter, dialer-proxy, MASQUE, and url-test regional groups).
-# Designed for China Telecom networks with built-in Sub-Store (2.17.36 / 2.46.2) via local subscription named "warp":
+# Designed for China Telecom 3-network roaming (home Wi-Fi / office Wi-Fi / 4G/5G cellular) with built-in Sub-Store (2.17.36 / 2.46.2) via local subscription named "warp":
 #   http://sub.store/download/warp?target=Stash
 # In Sub-Store, attach remote script stash/scripts/substore-warp-stash.js to flatten WireGuard peers,
-# map MASQUE uri -> connect-uri, order TCP MASQUE_H2 first, and cap WARP nodes (h2=14, h3=10, wg=10).
+# map MASQUE uri -> connect-uri, prioritize TCP MASQUE_H2 (443/8443) and Telecom golden AmneziaWG subnets, and cap WARP nodes (h2=14, h3=10, wg=10).
+# Top-level ipv6: true enables native 240e: IPv6 WARP endpoints (dns.ipv6: false keeps inner tunnel IPv4-only).
 # Group design:
 #   - Auto picks the fastest WARP node (lazy: false, interval: 300, tolerance: 50).
 #   - Proxy & app groups stay minimal: [Auto, DIRECT, <Countries...>] (OpenAI adds OpenAI-Auto).
@@ -14,7 +15,7 @@
 mode: rule
 log-level: warning
 allow-lan: false
-ipv6: false
+ipv6: true
 
 subscribe-url: "http://sub.store/download/warp?target=Stash"
 

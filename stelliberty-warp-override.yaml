@@ -5,11 +5,11 @@
 #   2. Proxy 与各应用组精简为 [Auto, DIRECT, 各国家组]（OpenAI 额外提供 OpenAI-Auto），方便按应用自选国家。
 #   3. 全部 5 个国家组启用 lazy: false + interval: 300 + timeout: 10000 自动测速选优（无空组）。
 #   4. 底层载体组 "🚀 节点选择" 置底（供 VPN Gate / 链式落地节点 dialer-proxy 引用），默认跟随 Auto，也可手动切至 AmneziaWG / MASQUE-H2 / MASQUE-H3。
-#   5. 继承原有 DNS（ipv6: false 匹配 IPv4-only WARP 出口）、嗅探、Tailscale、Apple 直连、去广告与全部应用分流规则。
+#   5. 继承原有 DNS（dns.ipv6: false 保持隧道内 IPv4，顶层 ipv6: true 允许家里/班上电信原生 IPv6 直连 WARP IPv6 入口；无 IPv6 时自动回退 IPv4）。
 #   6. 开启 unified-delay: true 与 tcp-concurrent: true，测速只计入真实往返延迟。
 # 不包含私人节点、订阅地址、密码或 Token，也不能作为普通订阅单独激活。
 
-ipv6: false
+ipv6: true
 unified-delay: true
 tcp-concurrent: true
 
