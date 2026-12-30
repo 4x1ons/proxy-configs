@@ -1,0 +1,536 @@
+# Stash iOS WARP configuration
+# Requires Stash iOS 5.1+ (native Tailscale, smart proxy group, exclude-filter, dialer-proxy, MASQUE, and url-test regional groups).
+# Designed to pair with built-in Sub-Store (2.17.36 / 2.46.2) via local subscription named "warp":
+#   http://sub.store/download/warp?target=Stash
+# In Sub-Store, add a script operator to flatten WireGuard peers[0] fields to top level (removing amnezia-wg-option),
+# map MASQUE uri -> connect-uri, and cap WARP node counts to stay safely within the iOS Network Extension memory limit.
+# Does not contain private subscription URLs, passwords, tokens, or auth keys.
+
+mode: rule
+log-level: warning
+allow-lan: false
+ipv6: false
+
+subscribe-url: "http://sub.store/download/warp?target=Stash"
+
+# Sub-Store 由 Stash 自带（配置页「创建/工具」里的 Sub-Store 条目），
+# 不再在配置里映射 hosts、声明 mitm/script 或 script-providers。
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver-policy:
+    "*.lan":
+      - system
+    "*.local":
+      - system
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.arpa"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.tailscale.com"
+    # 保留腾讯服务的真实 IP 兼容列表；分流可靠性由下方本地规则保证。
+    - "+.weixin.qq.com"
+    - "+.wechat.com"
+    - "+.qpic.cn"
+    - "+.qq.com"
+    - "+.tencent.com"
+    # Apple 与 iCloud 返回真实 IP；下方本地规则保证核心域名直连。
+    - "+.apple.com"
+    - "+.apple.com.cn"
+    - "+.icloud.com"
+    - "+.icloud.com.cn"
+    - "+.icloud-content.com"
+    - "+.icloud-content.com.cn"
+    - "+.me.com"
+    - "+.mac.com"
+    - "+.mzstatic.com"
+    - "+.aaplimg.com"
+    - "+.cdn-apple.com"
+    - "+.apple-cloudkit.com"
+
+# Complete first-time login from this node's "Tailscale Authentication" page.
+# auth-key and exit-node are deliberately omitted from the public configuration.
+proxies:
+  - name: Tailscale-Node
+    type: tailscale
+    hostname: ios
+    control-url: https://controlplane.tailscale.com
+    ephemeral: false
+    # This node is for Tailnet resources and has no required public exit node.
+    benchmark-disabled: true
+
+proxy-providers:
+  SubStore:
+    url: "http://sub.store/download/warp?target=Stash"
+    path: ./providers/substore-warp.yaml
+    interval: 86400
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 1800
+    headers:
+      User-Agent: Stash
+
+proxy-groups:
+  - name: Proxy
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - WireGuard
+      - MASQUE-H2
+      - MASQUE-H3
+      - "🏠 落地选择"
+      - United States
+      - Japan
+      - South Korea
+      - Singapore
+      - United Kingdom
+      - DIRECT
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
+
+  - name: Tailscale
+    type: select
+    proxies:
+      - Tailscale-Node
+      - DIRECT
+
+  - name: Spotify
+    type: select
+    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Spotify.png
+
+  - name: Telegram
+    type: select
+    proxies: ["🚀 节点选择", Telegram-Auto, WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Telegram.png
+
+  - name: OpenAI
+    type: select
+    proxies: ["🚀 节点选择", OpenAI-Auto, WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/OpenAI.png
+
+  - name: GitHub
+    type: select
+    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/github.png
+
+  - name: Microsoft
+    type: select
+    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Microsoft.png
+
+  - name: Google
+    type: select
+    proxies: ["🚀 节点选择", Google-Auto, WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png
+
+  - name: YouTube
+    type: select
+    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/YouTube.png
+
+  - name: TikTok
+    type: select
+    proxies: ["🚀 节点选择", WireGuard, MASQUE-H2, MASQUE-H3, "🏠 落地选择", United States, Japan, South Korea, Singapore, United Kingdom, DIRECT]
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/TikTok.png
+
+  # 载体组：必须保留且只包含纯 WARP 节点/组（供全部链式国家节点 dialer-proxy: "🚀 节点选择" 引用）
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - WARP-Smart
+      - WireGuard
+      - MASQUE-H2
+      - MASQUE-H3
+      - DIRECT
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
+
+  - name: WARP-Smart
+    # Stash 5.1 原生 smart 组：按真实连接延迟与失败率动态选优，不做定时全量测速，降低 iOS 内存开销。
+    type: smart
+    use:
+      - SubStore
+    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    exclude-filter: '^Tailscale(?:-Node)?$'
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+
+  - name: WireGuard
+    type: url-test
+    use:
+      - SubStore
+    filter: '^AmneziaWG-'
+    exclude-filter: '^Tailscale(?:-Node)?$'
+    url: https://www.gstatic.com/generate_204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+
+  - name: MASQUE-H2
+    type: url-test
+    use:
+      - SubStore
+    filter: '^MASQUE_H2-'
+    exclude-filter: '^Tailscale(?:-Node)?$'
+    url: https://www.gstatic.com/generate_204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+
+  - name: MASQUE-H3
+    type: url-test
+    use:
+      - SubStore
+    filter: '^MASQUE_H3-'
+    exclude-filter: '^Tailscale(?:-Node)?$'
+    url: https://www.gstatic.com/generate_204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+
+  - name: Google-Auto
+    type: url-test
+    use:
+      - SubStore
+    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://www.google.com/generate_204
+    expected-status: 204
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png
+
+  - name: Telegram-Auto
+    type: url-test
+    use:
+      - SubStore
+    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://api.telegram.org/robots.txt
+    expected-status: 200
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Telegram.png
+
+  - name: OpenAI-Auto
+    type: url-test
+    use:
+      - SubStore
+    filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    url: https://api.openai.com/v1/models
+    expected-status: 401
+    interval: 1800
+    tolerance: 150
+    lazy: true
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/OpenAI.png
+
+  # 落地出口总控组：默认首项为纯 WARP 载体，下方自动纳入全部非 WARP 链式国家节点
+  - name: "🏠 落地选择"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - United States
+      - Japan
+      - South Korea
+      - Singapore
+      - United Kingdom
+    use:
+      - SubStore
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
+
+  # 5 个国家自动测速组（仅匹配链式 SOCKS5/HTTP/HTTPS 节点，数量轻量，安全启用 lazy: false）
+  - name: United States
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:美国|美國|🇺🇸|\bUS(?:A)?\b|United[ -]?States)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 200
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+
+  - name: Japan
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:日本|东京|東京|大阪|🇯🇵|\bJP\b|Japan)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 200
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+
+  - name: South Korea
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:韩国|韓國|首尔|首爾|🇰🇷|\bKR\b|Korea)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 200
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+
+  - name: Singapore
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:新加坡|狮城|獅城|🇸🇬|\bSG\b|Singapore)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 200
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
+
+  - name: United Kingdom
+    type: url-test
+    use:
+      - SubStore
+    filter: '(?i)(?:英国|英國|伦敦|倫敦|🇬🇧|\bUK\b|\bGB\b|United[ -]?Kingdom)'
+    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 200
+    lazy: false
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/UK.png
+
+rule-providers:
+  Cats-Team-AdRules:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/Cats-Team/AdRules/main/adrules-mihomo.mrs
+    path: ./ruleset/stash-cats-team-adrules.mrs
+    interval: 21600
+
+  Private-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    path: ./ruleset/stash-private-domain.mrs
+    interval: 86400
+
+  Private-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path: ./ruleset/stash-private-ip.mrs
+    interval: 86400
+
+  Spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    path: ./ruleset/stash-spotify.mrs
+    interval: 86400
+
+  Telegram-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    path: ./ruleset/stash-telegram-domain.mrs
+    interval: 86400
+
+  Telegram-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    path: ./ruleset/stash-telegram-ip.mrs
+    interval: 86400
+
+  OpenAI:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs
+    path: ./ruleset/stash-openai.mrs
+    interval: 86400
+
+  GitHub:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    path: ./ruleset/stash-github.mrs
+    interval: 86400
+
+  Microsoft-CN:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft%40cn.mrs
+    path: ./ruleset/stash-microsoft-cn.mrs
+    interval: 86400
+
+  Microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    path: ./ruleset/stash-microsoft.mrs
+    interval: 86400
+
+  Apple:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    path: ./ruleset/stash-apple.mrs
+    interval: 86400
+
+  YouTube:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    path: ./ruleset/stash-youtube.mrs
+    interval: 86400
+
+  Google:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    path: ./ruleset/stash-google.mrs
+    interval: 86400
+
+  TikTok:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
+    path: ./ruleset/stash-tiktok.mrs
+    interval: 86400
+
+  CN-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./ruleset/stash-cn-domain.mrs
+    interval: 86400
+
+  NonCN-Domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs
+    path: ./ruleset/stash-non-cn-domain.mrs
+    interval: 86400
+
+  CN-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    path: ./ruleset/stash-cn-ip.mrs
+    interval: 86400
+
+# Tailscale rules must remain before private-network and advertising rules.
+rules:
+  - DOMAIN-SUFFIX,tailscale.com,DIRECT
+  - DOMAIN-SUFFIX,ts.net,Tailscale
+  - IP-CIDR,100.64.0.0/10,Tailscale,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,Tailscale,no-resolve
+  - RULE-SET,Private-Domain,DIRECT
+  - RULE-SET,Private-IP,DIRECT,no-resolve
+  # 资源下载入口独立于远程 GitHub 规则，缺少缓存时仍能经代理下载规则库。
+  - DOMAIN-SUFFIX,github.com,GitHub
+  - DOMAIN-SUFFIX,githubusercontent.com,GitHub
+  # 保留微信自己的解析服务，避免广告库阻断 HTTPDNS 后连接不稳定。
+  - DOMAIN,dns.weixin.qq.com,DIRECT
+  - DOMAIN,dns.weixin.qq.com.cn,DIRECT
+  - DOMAIN,aedns.weixin.qq.com,DIRECT
+  # 通行密钥跨设备认证：Apple/Google 中继与 Apple 关联域名在广告规则之前直连，
+  # 避免被误拦截或经代理导致 caBLE 握手失败；主配置未声明 MitM，不会解密这些连接。
+  - DOMAIN,cable.auth.com,DIRECT
+  - DOMAIN,app-site-association.cdn-apple.com,DIRECT
+  - DOMAIN,app-site-association.networking.apple,DIRECT
+  - DOMAIN,cable.ua5v.com,DIRECT
+  - RULE-SET,Cats-Team-AdRules,REJECT
+  # Ximalaya ad-block gap fills (anti-AD + Cats-Team cross-check): three ad
+  # hosts absent from both the plugin and Cats-Team, plus QUIC fallback
+  # protection for all Ximalaya ad hosts (UDP/443 blocked so the app retries
+  # over TCP and the request re-enters rule/MitM processing).
+  - DOMAIN-SUFFIX,adbs.ximalaya.com,REJECT
+  - DOMAIN-SUFFIX,adwbs.ximalaya.com,REJECT
+  - DOMAIN-SUFFIX,dns.ximalaya.com,REJECT
+  - AND,((DOMAIN,adse.ximalaya.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,adsehera.ximalaya.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,adse.wsa.ximalaya.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,adbehavior.ximalaya.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,adbehavior.wsa.ximalaya.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,ad.ximalaya.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  # 常用国内服务的本地兜底：CN-Domain/CN-IP 未下载时也不落入 MATCH,Proxy。
+  # 广告规则在前，正常业务域名直连；去广告覆写的规则仍可能优先于主配置。
+  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.qq.com.cn,DIRECT
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
+  - DOMAIN-SUFFIX,qpic.cn,DIRECT
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,tencent.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,douyincdn.com,DIRECT
+  - DOMAIN-SUFFIX,douyinpic.com,DIRECT
+  - DOMAIN-SUFFIX,douyinstatic.com,DIRECT
+  - DOMAIN-SUFFIX,douyinvod.com,DIRECT
+  - DOMAIN-SUFFIX,iesdouyin.com,DIRECT
+  - DOMAIN-SUFFIX,amemv.com,DIRECT
+  - DOMAIN-SUFFIX,snssdk.com,DIRECT
+  - DOMAIN-SUFFIX,zijieapi.com,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,bdstatic.com,DIRECT
+  - DOMAIN-SUFFIX,bcebos.com,DIRECT
+  # Apple 远程规则未加载时，iCloud、推送、同步与常用 CDN 仍直连。
+  - DOMAIN-SUFFIX,apple.com,DIRECT
+  - DOMAIN-SUFFIX,apple.com.cn,DIRECT
+  - DOMAIN-SUFFIX,icloud.com,DIRECT
+  - DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+  - DOMAIN-SUFFIX,icloud-content.com,DIRECT
+  - DOMAIN-SUFFIX,icloud-content.com.cn,DIRECT
+  - DOMAIN-SUFFIX,me.com,DIRECT
+  - DOMAIN-SUFFIX,mac.com,DIRECT
+  - DOMAIN-SUFFIX,mzstatic.com,DIRECT
+  - DOMAIN-SUFFIX,aaplimg.com,DIRECT
+  - DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+  - DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT
+  - RULE-SET,Microsoft-CN,DIRECT
+  - RULE-SET,Apple,DIRECT
+  - RULE-SET,OpenAI,OpenAI
+  - RULE-SET,GitHub,GitHub
+  - RULE-SET,Microsoft,Microsoft
+  - RULE-SET,YouTube,YouTube
+  - RULE-SET,Google,Google
+  - RULE-SET,Spotify,Spotify
+  - RULE-SET,Telegram-Domain,Telegram
+  - RULE-SET,Telegram-IP,Telegram,no-resolve
+  - RULE-SET,TikTok,TikTok
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - RULE-SET,CN-Domain,DIRECT
+  - RULE-SET,NonCN-Domain,Proxy
+  # IP 兜底允许解析漏网域名；GEOIP 不依赖 CN-IP provider，但需要可用 GeoIP 数据库。
+  - RULE-SET,CN-IP,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,Proxy
