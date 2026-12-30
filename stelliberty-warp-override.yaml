@@ -1,17 +1,19 @@
 # Stelliberty / Mihomo Windows YAML 覆写（WARP 专用版）
 # 专用于 CMToolbox/WARP.yaml 生成的节点订阅，保留原有 stelliberty-override.yaml 不变。
 # 针对中国电信网络优化：
-#   1. Auto 自动测试 AmneziaWG（混淆 UDP）与 MASQUE_H2（TCP 抗电信 QoS），默认选取速度最快的节点（lazy: false, interval: 300, tolerance: 50）。
+#   1. Auto 自动测试 AmneziaWG（混淆 UDP）与 MASQUE_H2（TCP 抗电信 QoS），默认选取速度最快的节点（lazy: false, interval: 600, tolerance: 120，防抖稳流避免打断长连接）。
 #   2. Proxy 与各应用组精简为 [Auto, DIRECT, 各国家组]（OpenAI 额外提供 OpenAI-Auto），方便按应用自选国家。
 #   3. 全部 5 个国家组启用 lazy: false + interval: 300 + timeout: 10000 自动测速选优（无空组），并排除订阅自带的慢速/失效 OpenVPN（机房|住宅）节点。
 #   4. 底层载体组 "🚀 节点选择" 置底（供链式落地节点 dialer-proxy 引用），采用双轨 fallback 策略：MASQUE-H3 -> MASQUE-H2 -> AmneziaWG（绕开 AmneziaWG 出口 407 限流与冷启动竞态，UDP 受限时自动回退 TCP MASQUE-H2）。
 #   5. 继承原有 DNS（dns.ipv6: false 保持隧道内 IPv4，顶层 ipv6: true 允许家里/班上电信原生 IPv6 直连 WARP IPv6 入口；无 IPv6 时自动回退 IPv4）。
-#   6. 开启 unified-delay: true 与 tcp-concurrent: true，测速只计入真实往返延迟。
+#   6. 开启 unified-delay: true、tcp-concurrent: true 与 TCP 保活（keep-alive-interval: 30, keep-alive-idle: 60），减少电信 NAT / 手机热点空闲断链。
 # 不包含私人节点、订阅地址、密码或 Token，也不能作为普通订阅单独激活。
 
 ipv6: true
 unified-delay: true
 tcp-concurrent: true
+keep-alive-interval: 30
+keep-alive-idle: 60
 
 dns:
   enable: true
@@ -186,15 +188,15 @@ proxy-groups:
       - Southeast Asia
       - Europe
 
-  # 电信网络优化：Auto 在混淆 AmneziaWG 与 TCP MASQUE_H2 中自动选取速度最快的节点（规避易被电信 QoS 的 QUIC H3）
+  # 电信网络优化：Auto 在混淆 AmneziaWG 与 TCP MASQUE_H2 中自动选取速度最快的节点（放宽防抖参数减少长连接切节点断流）
   - name: Auto
     type: url-test
     include-all: true
     filter: '^(?:AmneziaWG|MASQUE_H2)-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 300
-    tolerance: 50
+    interval: 600
+    tolerance: 120
     lazy: false
     timeout: 5000
     max-failed-times: 2
@@ -311,8 +313,8 @@ proxy-groups:
     filter: '^MASQUE_H2-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 300
-    tolerance: 50
+    interval: 600
+    tolerance: 100
     lazy: false
     timeout: 5000
     max-failed-times: 2
@@ -323,8 +325,8 @@ proxy-groups:
     filter: '^MASQUE_H3-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 300
-    tolerance: 50
+    interval: 600
+    tolerance: 100
     lazy: false
     timeout: 5000
     max-failed-times: 2

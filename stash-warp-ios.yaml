@@ -6,10 +6,10 @@
 # map MASQUE uri -> connect-uri, prioritize TCP MASQUE_H2 (443/8443) and Telecom golden AmneziaWG subnets, and cap WARP nodes (h2=14, h3=10, wg=10).
 # Top-level ipv6: true enables native 240e: IPv6 WARP endpoints (dns.ipv6: false keeps inner tunnel IPv4-only).
 # Group design:
-#   - Auto picks the fastest WARP node (lazy: false, interval: 300, tolerance: 50).
+#   - Auto picks the fastest WARP node (lazy: false, interval: 600, tolerance: 120 for anti-jitter stability).
 #   - Proxy & app groups stay minimal: [Auto, DIRECT, <Countries...>] (OpenAI adds OpenAI-Auto).
 #   - All 5 country groups auto-test (lazy: false, interval: 300, tolerance: 150) and exclude OpenVPN (机房|住宅) nodes.
-#   - Dual-track bottom carrier group "🚀 节点选择" (required by chain dialer-proxy) defaults to MASQUE-H2 -> MASQUE-H3 -> WireGuard (avoiding WireGuard exit 407 blocks & cold-start races).
+#   - Dual-track bottom carrier group "🚀 节点选择" (required by chain dialer-proxy) uses fallback: MASQUE-H3 -> MASQUE-H2 -> WireGuard (avoiding cellular TCP-in-TCP 2-hop head-of-line blocking and WireGuard 407 blocks, auto-falling back to TCP MASQUE-H2 on QUIC-blocked Wi-Fi).
 # Does not contain private subscription URLs, passwords, tokens, or auth keys.
 
 mode: rule
@@ -145,7 +145,7 @@ proxy-groups:
     proxies: [Auto, DIRECT, United States, Japan, South Korea, Singapore, United Kingdom]
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/TikTok.png
 
-  # 自动选择最快 WARP 节点（搭配 Sub-Store 脚本控制为 34 个节点，电信网络下启动快且省内存）
+  # 自动选择最快 WARP 节点（搭配 Sub-Store 脚本控制为 34 个节点，放宽防抖参数减少切网与长连接抖动）
   - name: Auto
     type: url-test
     use:
@@ -154,8 +154,8 @@ proxy-groups:
     exclude-filter: '^Tailscale(?:-Node)?$'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 300
-    tolerance: 50
+    interval: 600
+    tolerance: 120
     lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
@@ -234,14 +234,17 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/UK.png
 
   # 底层链式载体组（置底保持界面清爽；供全部链式国家节点 dialer-proxy: "🚀 节点选择" 引用）
-  # 双轨设计：日常 Auto 自动选优；链式第一跳默认走三网最稳的 MASQUE-H2，其次 MASQUE-H3 / WireGuard。
+  # 双轨设计：日常 Auto 自动选优；链式第一跳采用 fallback：MASQUE-H3 -> MASQUE-H2 -> WireGuard，
+  # 规避电信 4G/5G 下 MASQUE-H2 两跳 TCP-in-TCP 队头阻塞与冷启动全超时，若遇 UDP 受限网络自动回退 TCP MASQUE-H2。
   - name: "🚀 节点选择"
-    type: select
+    type: fallback
     proxies:
-      - MASQUE-H2
       - MASQUE-H3
+      - MASQUE-H2
       - WireGuard
-      - DIRECT
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
 
   - name: MASQUE-H2
@@ -251,8 +254,8 @@ proxy-groups:
     filter: '^MASQUE_H2-'
     exclude-filter: '^Tailscale(?:-Node)?$'
     url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    interval: 600
+    tolerance: 100
     lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
@@ -263,8 +266,8 @@ proxy-groups:
     filter: '^MASQUE_H3-'
     exclude-filter: '^Tailscale(?:-Node)?$'
     url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
+    interval: 600
+    tolerance: 100
     lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
