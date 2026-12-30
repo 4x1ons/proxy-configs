@@ -8,8 +8,8 @@
 # Group design:
 #   - Auto picks the fastest WARP node (lazy: false, interval: 300, tolerance: 50).
 #   - Proxy & app groups stay minimal: [Auto, DIRECT, <Countries...>] (OpenAI adds OpenAI-Auto).
-#   - All 5 country groups auto-test (lazy: false, interval: 300, tolerance: 150).
-#   - Bottom carrier group "🚀 节点选择" (required by chain dialer-proxy) defaults to Auto.
+#   - All 5 country groups auto-test (lazy: false, interval: 300, tolerance: 150) and exclude OpenVPN (机房|住宅) nodes.
+#   - Dual-track bottom carrier group "🚀 节点选择" (required by chain dialer-proxy) defaults to MASQUE-H2 -> MASQUE-H3 -> WireGuard (avoiding WireGuard exit 407 blocks & cold-start races).
 # Does not contain private subscription URLs, passwords, tokens, or auth keys.
 
 mode: rule
@@ -172,13 +172,13 @@ proxy-groups:
     lazy: true
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/OpenAI.png
 
-  # 5 个国家自动测速组（仅匹配链式 SOCKS5/HTTP/HTTPS 节点，数量轻量，启用 lazy: false 自动测速选优）
+  # 5 个国家自动测速组（仅匹配链式 SOCKS5/HTTP/HTTPS 节点，排除 OpenVPN 机房/住宅节点，启用 lazy: false 自动测速选优）
   - name: United States
     type: url-test
     use:
       - SubStore
     filter: '(?i)(?:美国|美國|🇺🇸|\bUS(?:A)?\b|United[ -]?States)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    exclude-filter: '(?:^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 150
@@ -190,7 +190,7 @@ proxy-groups:
     use:
       - SubStore
     filter: '(?i)(?:日本|东京|東京|大阪|🇯🇵|\bJP\b|Japan)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    exclude-filter: '(?:^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 150
@@ -202,7 +202,7 @@ proxy-groups:
     use:
       - SubStore
     filter: '(?i)(?:韩国|韓國|首尔|首爾|🇰🇷|\bKR\b|Korea)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    exclude-filter: '(?:^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 150
@@ -214,7 +214,7 @@ proxy-groups:
     use:
       - SubStore
     filter: '(?i)(?:新加坡|狮城|獅城|🇸🇬|\bSG\b|Singapore)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    exclude-filter: '(?:^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 150
@@ -226,18 +226,18 @@ proxy-groups:
     use:
       - SubStore
     filter: '(?i)(?:英国|英國|伦敦|倫敦|🇬🇧|\bUK\b|\bGB\b|United[ -]?Kingdom)'
-    exclude-filter: '^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)'
+    exclude-filter: '(?:^(?:Tailscale(?:-Node)?$|AmneziaWG-|MASQUE_H2-|MASQUE_H3-)|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 150
     lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/UK.png
 
-  # 底层链式载体组（置底保持界面清爽；供全部链式国家节点 dialer-proxy: "🚀 节点选择" 引用，默认跟随 Auto）
+  # 底层链式载体组（置底保持界面清爽；供全部链式国家节点 dialer-proxy: "🚀 节点选择" 引用）
+  # 双轨设计：日常 Auto 自动选优；链式第一跳默认走三网最稳的 MASQUE-H2，其次 MASQUE-H3 / WireGuard。
   - name: "🚀 节点选择"
     type: select
     proxies:
-      - Auto
       - MASQUE-H2
       - MASQUE-H3
       - WireGuard
@@ -251,9 +251,9 @@ proxy-groups:
     filter: '^MASQUE_H2-'
     exclude-filter: '^Tailscale(?:-Node)?$'
     url: https://www.gstatic.com/generate_204
-    interval: 1800
-    tolerance: 150
-    lazy: true
+    interval: 300
+    tolerance: 50
+    lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
   - name: MASQUE-H3
@@ -263,9 +263,9 @@ proxy-groups:
     filter: '^MASQUE_H3-'
     exclude-filter: '^Tailscale(?:-Node)?$'
     url: https://www.gstatic.com/generate_204
-    interval: 1800
-    tolerance: 150
-    lazy: true
+    interval: 300
+    tolerance: 50
+    lazy: false
     icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
   - name: WireGuard

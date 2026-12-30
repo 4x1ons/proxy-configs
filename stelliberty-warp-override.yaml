@@ -3,8 +3,8 @@
 # 针对中国电信网络优化：
 #   1. Auto 自动测试 AmneziaWG（混淆 UDP）与 MASQUE_H2（TCP 抗电信 QoS），默认选取速度最快的节点（lazy: false, interval: 300, tolerance: 50）。
 #   2. Proxy 与各应用组精简为 [Auto, DIRECT, 各国家组]（OpenAI 额外提供 OpenAI-Auto），方便按应用自选国家。
-#   3. 全部 5 个国家组启用 lazy: false + interval: 300 + timeout: 10000 自动测速选优（无空组）。
-#   4. 底层载体组 "🚀 节点选择" 置底（供 VPN Gate / 链式落地节点 dialer-proxy 引用），默认跟随 Auto，也可手动切至 AmneziaWG / MASQUE-H2 / MASQUE-H3。
+#   3. 全部 5 个国家组启用 lazy: false + interval: 300 + timeout: 10000 自动测速选优（无空组），并排除订阅自带的慢速/失效 OpenVPN（机房|住宅）节点。
+#   4. 底层载体组 "🚀 节点选择" 置底（供链式落地节点 dialer-proxy 引用），采用双轨 fallback 策略：MASQUE-H3 -> MASQUE-H2 -> AmneziaWG（绕开 AmneziaWG 出口 407 限流与冷启动竞态，UDP 受限时自动回退 TCP MASQUE-H2）。
 #   5. 继承原有 DNS（dns.ipv6: false 保持隧道内 IPv4，顶层 ipv6: true 允许家里/班上电信原生 IPv6 直连 WARP IPv6 入口；无 IPv6 时自动回退 IPv4）。
 #   6. 开启 unified-delay: true 与 tcp-concurrent: true，测速只计入真实往返延迟。
 # 不包含私人节点、订阅地址、密码或 Token，也不能作为普通订阅单独激活。
@@ -212,12 +212,12 @@ proxy-groups:
     timeout: 8000
     max-failed-times: 2
 
-  # 5 个国家/地区自动测速组（排除 WARP 核心节点，只测试链式与 VPN Gate 国家落地节点）
+  # 5 个国家/地区自动测速组（排除 WARP 核心节点及 OpenVPN 慢速/失效机房、住宅节点，只测试精选链式国家落地节点）
   - name: United States
     type: url-test
     include-all: true
     filter: '(?i)(美国|美國|🇺🇸|\bUS(?:A)?\b|United[ -]?States|America|Los[ -]?Angeles|San[ -]?Jose|Seattle|New[ -]?York)'
-    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    exclude-filter: '(?:^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 300
@@ -230,7 +230,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(日本|东京|東京|大阪|🇯🇵|\bJP\b|Japan|Tokyo|Osaka)'
-    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    exclude-filter: '(?:^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 300
@@ -243,7 +243,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(韩国|韓國|首尔|首爾|🇰🇷|\bKR\b|Korea|Seoul)'
-    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    exclude-filter: '(?:^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 300
@@ -256,7 +256,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(新加坡|狮城|獅城|🇸🇬|\bSG\b|Singapore|泰国|泰國|🇹🇭|\bTH\b|Thailand|越南|🇻🇳|\bVN\b|Vietnam|印度尼西亚|印尼|🇮🇩|\bID\b|Indonesia|马来西亚|馬來西亞|🇲🇾|\bMY\b|Malaysia|菲律宾|菲律賓|🇵🇭|\bPH\b|Philippines)'
-    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    exclude-filter: '(?:^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 300
@@ -269,7 +269,7 @@ proxy-groups:
     type: url-test
     include-all: true
     filter: '(?i)(英国|英國|伦敦|倫敦|🇬🇧|\bUK\b|\bGB\b|United[ -]?Kingdom|Britain|London|荷兰|荷蘭|🇳🇱|\bNL\b|Netherlands|波兰|波蘭|🇵🇱|\bPL\b|Poland|罗马尼亚|羅馬尼亞|🇷🇴|\bRO\b|Romania|德国|德國|法兰克福|柏林|🇩🇪|\bDE\b|Germany|法国|法國|🇫🇷|\bFR\b|France|瑞士|🇨🇭|\bCH\b|瑞典|🇸🇪|\bSE\b|意大利|🇮🇹|\bIT\b|西班牙|🇪🇸|\bES\b|芬兰|🇫🇮|挪威|🇳🇴|捷克|🇨🇿|奥地利|🇦🇹|乌克兰|🇺🇦|俄罗斯|🇷🇺)'
-    exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
+    exclude-filter: '(?:^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-|机房|住宅)'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 300
@@ -278,15 +278,20 @@ proxy-groups:
     timeout: 10000
     max-failed-times: 2
 
-  # 底层载体组（置底保持界面清爽；供全部链式与 VPN Gate 落地节点 dialer-proxy: "🚀 节点选择" 引用，默认跟随 Auto）
+  # 底层链式载体组（置底保持界面清爽；供全部链式落地节点 dialer-proxy: "🚀 节点选择" 引用）
+  # 双轨设计：日常 Auto 继续走 AmneziaWG 极速直出；链式第一跳用 fallback 优先 MASQUE-H3 -> MASQUE-H2 -> AmneziaWG，
+  # 规避免费 HTTPS 池对 AmneziaWG 出口 IP 的 HTTP 407 拦截与 AmneziaWG-1 冷启动竞态，UDP 受限网络自动回退 TCP MASQUE-H2。
   - name: "🚀 节点选择"
-    type: select
+    type: fallback
     proxies:
-      - Auto
-      - AmneziaWG
-      - MASQUE-H2
       - MASQUE-H3
-      - DIRECT
+      - MASQUE-H2
+      - AmneziaWG
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    lazy: false
+    timeout: 5000
 
   - name: AmneziaWG
     type: url-test
@@ -306,10 +311,10 @@ proxy-groups:
     filter: '^MASQUE_H2-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
-    tolerance: 150
-    lazy: true
-    timeout: 6000
+    interval: 300
+    tolerance: 50
+    lazy: false
+    timeout: 5000
     max-failed-times: 2
 
   - name: MASQUE-H3
@@ -318,10 +323,10 @@ proxy-groups:
     filter: '^MASQUE_H3-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
-    tolerance: 150
-    lazy: true
-    timeout: 6000
+    interval: 300
+    tolerance: 50
+    lazy: false
+    timeout: 5000
     max-failed-times: 2
 
 rule-providers:
