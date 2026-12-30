@@ -2,8 +2,8 @@
 # 专用于 CMToolbox/WARP.yaml 生成的节点订阅，保留原有 stelliberty-override.yaml 不变。
 # 通过 Stelliberty 覆写页（本地或远程来源）绑定到 WARP 订阅使用，由 Stelliberty 原生 Rust 引擎执行深度合并。
 # 设计要点：
-#   1. 保留 "🚀 节点选择" 纯 WARP 载体组，确保 VPN Gate / 链式落地节点的 dialer-proxy 不报错断链。
-#   2. 拆分为 MASQUE-H2 / MASQUE-H3 / AmneziaWG / WARP-Auto 协议测速组，全部 lazy: true + timeout: 8000，避免冷启动并发握手超时 -1。
+#   1. 保留 "🚀 节点选择" 纯 WARP 载体组（默认 AmneziaWG），确保 VPN Gate / 链式落地节点的 dialer-proxy 不报错断链。
+#   2. 拆分为 AmneziaWG / MASQUE-H2 / MASQUE-H3 / WARP-Auto 协议测速组：主力 AmneziaWG、MASQUE-H2 与全部国家落地组启用 lazy: false + interval: 300 启动即自动测速选优；重叠大组（MASQUE-H3 / WARP-Auto / OpenAI-Auto）保持 lazy: true 避免重复并发探测。
 #   3. 适配 WARP 订阅中的国家落地节点（日本 / 韩国 / 美国 / 东南亚 / 欧洲）。
 #   4. 继承原有 DNS（ipv6: false 匹配 IPv4-only WARP 出口）、嗅探、Tailscale、Apple 直连、去广告与全部应用分流规则。
 #   5. 开启 unified-delay: true 与 tcp-concurrent: true，测速只计入真实往返延迟，避免把冷握手/TLS 计入延迟。
@@ -90,9 +90,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -105,9 +105,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -120,9 +120,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -136,9 +136,9 @@ proxy-groups:
     proxies:
       - "🚀 节点选择"
       - OpenAI-Auto
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -151,9 +151,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -166,9 +166,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -181,9 +181,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -196,9 +196,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -211,9 +211,9 @@ proxy-groups:
     type: select
     proxies:
       - "🚀 节点选择"
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - "🏠 落地选择"
       - Japan
       - South Korea
@@ -226,9 +226,9 @@ proxy-groups:
   - name: "🚀 节点选择"
     type: select
     proxies:
+      - AmneziaWG
       - MASQUE-H2
       - MASQUE-H3
-      - AmneziaWG
       - WARP-Auto
       - DIRECT
 
@@ -238,11 +238,11 @@ proxy-groups:
     filter: '^MASQUE_H2-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 150
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 6000
+    max-failed-times: 2
 
   - name: MASQUE-H3
     type: url-test
@@ -262,11 +262,11 @@ proxy-groups:
     filter: '^AmneziaWG-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 150
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 5000
+    max-failed-times: 2
 
   - name: WARP-Auto
     type: url-test
@@ -313,11 +313,11 @@ proxy-groups:
     exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 200
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 10000
+    max-failed-times: 2
 
   - name: South Korea
     type: url-test
@@ -326,11 +326,11 @@ proxy-groups:
     exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 200
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 10000
+    max-failed-times: 2
 
   - name: United States
     type: url-test
@@ -339,11 +339,11 @@ proxy-groups:
     exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 200
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 10000
+    max-failed-times: 2
 
   - name: Southeast Asia
     type: url-test
@@ -352,11 +352,11 @@ proxy-groups:
     exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 200
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 10000
+    max-failed-times: 2
 
   - name: Europe
     type: url-test
@@ -365,11 +365,11 @@ proxy-groups:
     exclude-filter: '^(?:AmneziaWG|MASQUE_H2|MASQUE_H3)-'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
-    interval: 1800
+    interval: 300
     tolerance: 200
-    lazy: true
-    timeout: 8000
-    max-failed-times: 3
+    lazy: false
+    timeout: 10000
+    max-failed-times: 2
 
 rule-providers:
   Cats-Team-AdRules:
